@@ -157,16 +157,25 @@ $('make').onclick=async()=>{
   const people=[...who().values()],bar=$('bar');bar.hidden=false;bar.max=people.length;bar.value=0;
   try{
     // 이미 올린 사진이 있으면 같은 설정을 이어 써서 전에 올린 사진도 계속 열리게 한다
-    let salt='';if(location.protocol.startsWith('http')){try{const r=await fetch('photos/config.json',{cache:'no-store'});if(r.ok){salt=(await r.json()).salt}}catch{}}
+    let salt='',old=0,had=false;
+    if(location.protocol.startsWith('http')){const r=await fetch('photos/config.json',{cache:'no-store'});if(r.ok){salt=(await r.json()).salt;had=true}else if(r.status!==404)throw 0}
     salt||=hex(crypto.getRandomValues(new Uint8Array(16)));
     const out=[{name:'config.json',data:enc.encode(JSON.stringify({v:1,salt}))}];
     const fresh=[];let next=0;
-    const work=async()=>{while(next<people.length){const g=people[next++],k=await keys(salt,g[0].sid,g[0].name),p=[];for(const x of g)p.push({type:x.type,bytes:new Uint8Array(await x.file.arrayBuffer())});out.push({name:k.id+'.bin',data:await lock(k.key,p)});fresh.push([k.id,g]);bar.value++;$('out').textContent=`${people.length}명 중 ${bar.value}명 잠그는 중이에요`}};
+    const work=async()=>{while(next<people.length){const g=people[next++],k=await keys(salt,g[0].sid,g[0].name),p=[];for(const x of g)p.push({type:x.type,bytes:new Uint8Array(await x.file.arrayBuffer())});
+      if(had){ // 전에 올린 사진이 있으면 지우지 않고 새 사진과 합친다
+        const f=await fetch(`photos/${k.id}.bin`,{cache:'no-store'});
+        if(f.ok){const mine=new Set();for(const x of p)mine.add(await same(x.bytes));const more=[];
+          for(const b of await unlock(k.key,new Uint8Array(await f.arrayBuffer()))){const bytes=new Uint8Array(await b.arrayBuffer());if(!mine.has(await same(bytes)))more.push({type:b.type,bytes})}
+          old+=more.length;p.unshift(...more)}
+        else if(f.status!==404)throw 0;
+      }
+      out.push({name:k.id+'.bin',data:await lock(k.key,p)});fresh.push([k.id,g,p.length]);bar.value++;$('out').textContent=`${people.length}명 중 ${bar.value}명 잠그는 중이에요`}};
     await Promise.all(Array.from({length:4},work));
-    for(const [id,g] of fresh)remember(id,g).s='no';keep();board();
+    for(const [id,g,n] of fresh){const x=remember(id,g);x.n=n;x.s='no'}keep();board();
     const big=out.filter(f=>f.data.length>24*1048576).length,n=Math.ceil(out.length/BATCH);
     const a=document.createElement('a');a.href=URL.createObjectURL(zip(out.map((f,i)=>({path:`upload-${Math.floor(i/BATCH)+1}/photos/${f.name}`,data:f.data}))));a.download='photos-upload.zip';document.body.append(a);a.click();a.remove();
-    $('out').textContent=`다 됐어요! ${people.length}명의 사진을 묶었어요.`+(big?` ${big}명은 사진이 너무 커서 GitHub에 안 올라갈 수 있어요.`:'');
+    $('out').textContent=`다 됐어요! ${people.length}명의 사진을 묶었어요.`+(old?` 전에 올린 사진 ${old}장도 함께 넣었어요.`:'')+(big?` ${big}명은 사진이 너무 커서 GitHub에 안 올라갈 수 있어요.`:'');
     $('more').textContent=n===2?'upload-2 폴더도 같은 방법으로 올려요.':n>2?`upload-2부터 upload-${n}까지도 같은 방법으로 하나씩 올려요.`:'2~3분 뒤에 맨 위의 다시 확인하기를 눌러 보세요.';$('next').hidden=false;
   }catch(e){$('out').textContent='묶음을 만들지 못했어요. 페이지를 새로고침하고 다시 해 주세요.'}
   busy=false;sum();
@@ -190,6 +199,7 @@ $('test').onclick=async()=>{
           let list=[];try{list=await unlock(k.key,new Uint8Array(await f.arrayBuffer()))}catch{}
           const up=new Set();for(const b of list)up.add(await same(new Uint8Array(await b.arrayBuffer())));
           let lost=0;for(const x of g)if(!up.has(await same(new Uint8Array(await x.file.arrayBuffer()))))lost++;
+          if(saved[k.id]&&list.length)saved[k.id].n=list.length;
           if(lost)part.push(`${label} (사진 ${lost}장)`);
         }
       }catch{fail.push(label)}

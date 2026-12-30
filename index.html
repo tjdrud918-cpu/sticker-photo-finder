@@ -26,7 +26,7 @@ main>*{position:relative;z-index:3}main>.tws{position:absolute;z-index:1}
 #pics figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:20px;max-width:100%;animation:drop .7s cubic-bezier(.2,1.4,.4,1) backwards}
 @keyframes drop{from{transform:translateY(-60px) rotate(-5deg);opacity:0}}
 #pics img{max-width:100%;max-height:70vh;filter:drop-shadow(0 0 14px #ff2fa0);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-#tip{margin:0;padding:8px 18px;border-radius:16px;background:#fff;word-break:keep-all}
+#tip,#many{margin:0;padding:8px 18px;border-radius:16px;background:#fff;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -48,6 +48,7 @@ main>*{position:relative;z-index:3}main>.tws{position:absolute;z-index:1}
 <main id="got" hidden>
   <div class="tag" data-t="cafe"></div>
   <h2 data-t="mine"></h2>
+  <p id="many" hidden></p>
   <div id="pics"></div>
   <p id="tip" role="status"></p>
   <button id="again" data-t="again"></button>
@@ -57,10 +58,10 @@ main>*{position:relative;z-index:3}main>.tws{position:absolute;z-index:1}
 <script>
 {
 const T={
-ko:{cafe:'2-5 갸루카페',title:'내 스티커 사진 찾기',intro:'포토부스에서 적은 학번과 이름을 그대로 적어 주세요.',sid:'학번',name:'이름',go:'내 사진 찾기',busy:'찾는 중이에요',none:'사진을 찾지 못했어요. 부스에서 적은 그대로 다시 적어 주세요.',empty:'아직 사진이 올라오지 않았어요. 조금 뒤에 다시 와 주세요.',net:'연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.',old:'이 브라우저에서는 열 수 없어요. Chrome이나 Safari로 열어 주세요.',mine:'내 스티커 사진',save:'사진 저장',tip:'사진을 길게 누르면 저장할 수 있어요.',saved:'저장을 시작했어요.',again:'처음으로',kakao:'카카오톡 안에서는 사진 저장이 안 될 수 있어요.',open:'다른 브라우저로 열기',alt:'스티커 사진'},
-en:{cafe:'Class 2-5 Gyaru Café',title:'Find my sticker photo',intro:'Enter the student ID and name exactly as you typed them at the booth.',sid:'Student ID',name:'Name',go:'Find my photo',busy:'Searching',none:'No photo was found. Enter your details exactly as you did at the booth.',empty:'The photos are not up yet. Please come back a little later.',net:'Could not connect. Check the internet and try again.',old:'This browser cannot open the photos. Use Chrome or Safari.',mine:'My sticker photo',save:'Save photo',tip:'Press and hold the photo to save it.',saved:'Saving started.',again:'Start over',kakao:'Saving may not work inside KakaoTalk.',open:'Open in another browser',alt:'Sticker photo'},
-zh:{cafe:'2-5 辣妹咖啡',title:'查找我的大头贴',intro:'请按照在拍照亭填写的内容输入学号和姓名。',sid:'学号',name:'姓名',go:'查找我的照片',busy:'正在查找',none:'没有找到照片。请按照在拍照亭填写的内容重新输入。',empty:'照片还没有上传。请稍后再来。',net:'无法连接。请检查网络后重试。',old:'此浏览器无法打开照片。请使用 Chrome 或 Safari。',mine:'我的大头贴',save:'保存照片',tip:'长按照片即可保存。',saved:'已开始保存。',again:'返回',kakao:'在 KakaoTalk 中可能无法保存照片。',open:'用其他浏览器打开',alt:'大头贴'},
-ru:{cafe:'2-5 Гяру-кафе',title:'Найти моё фото',intro:'Введи номер ученика и имя точно так же, как в фотобудке.',sid:'Номер ученика',name:'Имя',go:'Найти фото',busy:'Ищем',none:'Фото не найдено. Введи данные точно так же, как в фотобудке.',empty:'Фото ещё не загружены. Загляни чуть позже.',net:'Нет соединения. Проверь интернет и попробуй снова.',old:'Этот браузер не может открыть фото. Используй Chrome или Safari.',mine:'Моё фото',save:'Сохранить фото',tip:'Удерживай фото, чтобы сохранить его.',saved:'Сохранение началось.',again:'В начало',kakao:'В KakaoTalk фото может не сохраниться.',open:'Открыть в другом браузере',alt:'Фото'}};
+ko:{cafe:'2-5 갸루카페',title:'내 스티커 사진 찾기',intro:'포토부스에서 적은 학번과 이름을 그대로 적어 주세요.',sid:'학번',name:'이름',go:'내 사진 찾기',busy:'찾는 중이에요',none:'사진을 찾지 못했어요. 부스에서 적은 그대로 다시 적어 주세요.',empty:'아직 사진이 올라오지 않았어요. 조금 뒤에 다시 와 주세요.',net:'연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.',old:'이 브라우저에서는 열 수 없어요. Chrome이나 Safari로 열어 주세요.',mine:'내 스티커 사진',save:'사진 저장',tip:'사진을 길게 누르면 저장할 수 있어요.',saved:'저장을 시작했어요.',many:'사진이 N장 있어요. 아래로 내려서 모두 저장해 주세요.',again:'처음으로',kakao:'카카오톡 안에서는 사진 저장이 안 될 수 있어요.',open:'다른 브라우저로 열기',alt:'스티커 사진'},
+en:{cafe:'Class 2-5 Gyaru Café',title:'Find my sticker photo',intro:'Enter the student ID and name exactly as you typed them at the booth.',sid:'Student ID',name:'Name',go:'Find my photo',busy:'Searching',none:'No photo was found. Enter your details exactly as you did at the booth.',empty:'The photos are not up yet. Please come back a little later.',net:'Could not connect. Check the internet and try again.',old:'This browser cannot open the photos. Use Chrome or Safari.',mine:'My sticker photo',save:'Save photo',tip:'Press and hold the photo to save it.',saved:'Saving started.',many:'You have N photos. Scroll down to save them all.',again:'Start over',kakao:'Saving may not work inside KakaoTalk.',open:'Open in another browser',alt:'Sticker photo'},
+zh:{cafe:'2-5 辣妹咖啡',title:'查找我的大头贴',intro:'请按照在拍照亭填写的内容输入学号和姓名。',sid:'学号',name:'姓名',go:'查找我的照片',busy:'正在查找',none:'没有找到照片。请按照在拍照亭填写的内容重新输入。',empty:'照片还没有上传。请稍后再来。',net:'无法连接。请检查网络后重试。',old:'此浏览器无法打开照片。请使用 Chrome 或 Safari。',mine:'我的大头贴',save:'保存照片',tip:'长按照片即可保存。',saved:'已开始保存。',many:'共有 N 张照片。请向下滑动全部保存。',again:'返回',kakao:'在 KakaoTalk 中可能无法保存照片。',open:'用其他浏览器打开',alt:'大头贴'},
+ru:{cafe:'2-5 Гяру-кафе',title:'Найти моё фото',intro:'Введи номер ученика и имя точно так же, как в фотобудке.',sid:'Номер ученика',name:'Имя',go:'Найти фото',busy:'Ищем',none:'Фото не найдено. Введи данные точно так же, как в фотобудке.',empty:'Фото ещё не загружены. Загляни чуть позже.',net:'Нет соединения. Проверь интернет и попробуй снова.',old:'Этот браузер не может открыть фото. Используй Chrome или Safari.',mine:'Моё фото',save:'Сохранить фото',tip:'Удерживай фото, чтобы сохранить его.',saved:'Сохранение началось.',many:'Всего фото: N. Прокрути вниз и сохрани все.',again:'В начало',kakao:'В KakaoTalk фото может не сохраниться.',open:'Открыть в другом браузере',alt:'Фото'}};
 const $=i=>document.getElementById(i);
 let L='ko',conf=null,urls=[],busy=false,msg='',tip='tip';
 const t=k=>T[L][k];
@@ -105,6 +106,7 @@ function open(list){
     s.onclick=()=>save(b,u,`${base}${i?` ${i+1}`:''}.${b.type==='image/png'?'png':'jpg'}`);
     f.append(m,s);$('pics').append(f);
   });
+  $('many').hidden=list.length<2;$('many').textContent=t('many').replace('N',list.length);
   tip='tip';$('tip').textContent=t(tip);$('find').hidden=true;$('got').hidden=false;scrollTo(0,0);
 }
 async function save(b,u,name){
